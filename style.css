@@ -33,6 +33,7 @@ option{color:#000;background:#fff}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
 li p{margin:0;user-select:text}
+.card small{font-size:13px;line-height:1.5;text-align:center}.card a{color:inherit}
 .pic{height:72px;border-radius:6px;background:#5a4128;display:grid;place-items:center;overflow:hidden}
 .pile{align-content:center}.pile img:first-child{margin-bottom:-9px;z-index:1}
 

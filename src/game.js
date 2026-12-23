@@ -67,8 +67,13 @@
     let done = 0; const total = files.length + Sound.names.length + 1;
     const tick = () => { $('bar').style.width = ++done / total * 100 + '%'; };
     const pics = Promise.all(files.map(n => retry(() => loadImage(n)).then(tick)));
-    for (const n of Sound.names) { Sound.prepare(n); tick(); await new Promise(r => setTimeout(r)); }
-    await Sound.loadBgm('audio/bgm.mp3'); tick();
+    let bgm;
+    for (const n of Sound.names) {
+      Sound.prepare(n); tick();
+      bgm = bgm || Sound.loadBgm('audio/bgm.mp3').then(tick);
+      await new Promise(r => setTimeout(r));
+    }
+    await bgm;
     await pics;
     makeSoft(); show('title');
   }
