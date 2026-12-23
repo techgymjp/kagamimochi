@@ -47,7 +47,7 @@ node --test
 | 全画面広告 | プレイの開始、もう一度・次のステージ、ポーズからの再開、遊び方・ポーズ・結果からの移動のたび |
 | リワード | 崩壊したときに見ると、最後に落とした 1 つをやり直せる（1 回の挑戦で 5 回まで） |
 
-- 広告ユニット ID は `src/ads.js` の `production`、AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id` です。**いまは本番の ID が未設定**で、ID が空の広告は本番ビルドでは出ません。
+- 広告ユニット ID は `src/ads.js` の `production`、AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id` です。本番の ID を使うのは Google Play 用のビルドだけで、リリースの APK は Google のテスト広告です。
 - 本番の広告を自分でタップしないでください。
 
 ### ホーム画面のアプリ名
