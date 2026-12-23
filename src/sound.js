@@ -1,7 +1,8 @@
 // 効果音は読み込み中にすべて波形まで作っておき、再生時は鳴らすだけにする
 (function () {
   const RATE = 32000;
-  let ctx = null, muted = false;
+  const BGM_VOL = 0.4;
+  let ctx = null, muted = false, bgm = null;
   const bufs = {};
 
   const make = (sec, fn) => {
@@ -54,6 +55,19 @@
         bufs[name] = b;
       } catch (e) { /* 音なしで続ける */ }
     },
+    // BGM。先に再生予約しておくと、最初のタップで ctx が動き出したときに鳴り始める
+    async loadBgm(url) {
+      if (!ctx) return;
+      try {
+        const r = await fetch(url);
+        if (!r.ok) return;
+        const data = await r.arrayBuffer();
+        const buffer = await new Promise((ok, ng) => ctx.decodeAudioData(data, ok, ng));
+        bgm = ctx.createGain(); bgm.gain.value = muted ? 0 : BGM_VOL; bgm.connect(ctx.destination);
+        const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.connect(bgm); s.start();
+      } catch (e) { /* BGM なしで続ける */ }
+    },
+    get bgmReady() { return !!bgm; },
     unlock() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); },
     sleep() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); },
     play(name, vol = 1) {
@@ -62,6 +76,6 @@
       s.buffer = bufs[name]; g.gain.value = vol;
       s.connect(g).connect(ctx.destination); s.start();
     },
-    get muted() { return muted; }, set muted(v) { muted = v; },
+    get muted() { return muted; }, set muted(v) { muted = v; if (bgm) bgm.gain.value = v ? 0 : BGM_VOL; },
   };
 })();
