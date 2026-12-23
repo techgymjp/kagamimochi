@@ -31,7 +31,7 @@ def scene(size, view, cy):
 def save(i, p): os.makedirs(os.path.dirname(p), exist_ok=True); i.save(p, optimize=True)
 full = scene(1024, 236, 52)               # ストア用・古い Android 用
 adapt = scene(1024, 236 / .70, 46)        # アダプティブ用（外側は切り取られる）
-save(full.resize((512, 512), Image.LANCZOS), f'{R}/docs/store/icon-512.png')
+save(full.resize((512, 512), Image.LANCZOS), f'{R}/docs/store/play/icon-512.png')
 save(full, f'{R}/assets/icon-only.png'); save(adapt, f'{R}/assets/icon-background.png')
 save(full.resize((192, 192), Image.LANCZOS), f'{R}/img/icon.png')
 RES = f'{R}/android/app/src/main/res/'

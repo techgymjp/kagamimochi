@@ -1,0 +1,66 @@
+Pirinç Keki Kulesi Denge Oyunu
+Sallanan mochileri dokunup bırak, üst üste diz: fizik tabanlı kule yapma oyunu!
+
+Sallanan pirinç keklerini hedefle, bırak ve üst üste diz. Tepeye turuncu da koydun mu kulen tamam!
+
+Pirinç Keki Kulesi, gerçekçi fiziğe sahip, tek dokunuşla oynanan bir kule yapma oyunu. İlhamını, Japonya'da yeni yılda evleri süsleyen ve üst üste dizilmiş yuvarlak pirinç keklerinden oluşan kagami mochiden alıyor. Her keki alttakinin üzerine bırak. Tam ortaya düşerse kule dimdik durur, biraz kayarsa denge bozulur. Tek bir parça bile düşerse bütün kule yıkılır. Blok dizme oyunlarının keyfi ve denge oyunlarının heyecanı, sakin bir Japon odasında buluşuyor.
+
+■ NASIL OYNANIR? TEK DOKUNUŞ YETER
+1. Sağa sola sallanan pirinç kekini izle
+2. Doğru anda ekrana dokunup keki bırak
+3. Bütün kekleri ahşap standın üzerine diz
+4. En tepeye turuncu yerleştir
+5. Kule 2 saniye ayakta kalırsa kazanırsın
+Dikey ekran sayesinde tek elle rahatça oynanır. Kuralları öğrenmek birkaç saniye sürer, ama kusursuz bir kule zamanlama ve sabır ister.
+
+■ HİSSEDİLEN GERÇEK FİZİK
+Her mochinin hareketi fizik simülasyonuyla hesaplanır. Kenara düşen kek eğilir, eğilen kek de bir sonrakini kaydırır. Küçük hatalar birikir ve kulen yana yatar.
+Denge bir kez kaçtığında ise her şey yuvarlanarak devrilir. Sinir bozucu ama komik, bir kez daha denememek zor.
+
+■ 10 BÖLÜM, 10 FARKLI KULE
+• İlk İki: klasik ikiliyle temelleri öğren
+• Açgözlü Üçlü: bir kat fazla, çok daha fazla gerilim
+• Yelpaze Gibi: yukarı çıktıkça küçülen zarif bir kule
+• Dört Kardeş: hepsi aynı boyda, hatayı saklayacak yer yok
+• Baş Aşağı: yükseldikçe kekler büyür
+• İnişli Çıkışlı: büyükler ve küçükler sırayla gelir
+• Altı Kat: gerçek bir yükseklik sınavı
+• Su Kabağı: ince belli bir kule kur
+• Minik Kule: yedi küçük kek, titremeyen bir el
+• Göğe Kadar: on kek ve bir turunç, son meydan okuma
+Keklerin boyutu, dizilme sırası ve sallanma hızı bölümden bölüme değişir. Bir bölümü geçince sıradaki açılır. Geçtiğin bölümleri istediğin zaman yeniden oynayabilirsin.
+
+■ KULEN NE KADAR DÜZGÜN?
+Tamamlanan her kule, ne kadar dik ve ortalı olduğuna göre bir düzgünlük puanı ve en fazla üç çiçek kazanır. İster yalnızca tepeye ulaş, ister %100 olana kadar zamanlamanı geliştir. Keki tam ortaya bırakıp "Mükemmel!" yazısını görmenin tadı bambaşka.
+
+■ SAĞLAM BİR KULE İÇİN İPUÇLARI
+• Sallanmanın ritmini yakala ve biraz erkenden hazırlan
+• İlk keke özen göster, çünkü bütün kule onun üzerinde durur
+• Kule sağa mı yatıyor? Sıradakini hafifçe sola bırak
+• Büyük kekin üstüne küçüğü koymak kolaydır, tersi ise dikkat ister
+• Turunç küçük ve yuvarlaktır, son hamleden önce derin bir nefes al
+
+■ AZ MI KALMIŞTI? SON PARÇAYI YENİDEN BIRAK
+Kulen yıkıldığında istersen bir reklam videosu izleyip bıraktığın son parçayı yeniden deneyebilirsin. Bunu her denemede en fazla 5 kez yapabilirsin.
+
+■ JAPON YENİ YILINDAN BİR SAHNE
+Ahşap stant, yeşil yapraklar, beyaz kâğıt süsler ve parlak turunç gerçekçi ayrıntılarla çizildi. Fonda, Japonya'da yeni yılda sıkça duyulan ünlü koto eseri "Haru no Umi" (Bahar Denizi) çalıyor. Sesi tek düğmeyle kapatabilirsin.
+
+■ KISA MOLALAR İÇİN BİREBİR
+İlk bölümler göz açıp kapayana kadar biter. Sıra beklerken ya da yolda zaman geçirmek için ideal. Hesap açmak veya giriş yapmak gerekmez, süre sınırı da yoktur. İnternetsiz de oynanır (reklamlar ve paylaşım için bağlantı gerekir). Oyunun ortasında uygulamadan çıkarsan oyun kendiliğinden duraklar.
+
+■ BUNLARI SEVİYORSAN BU OYUN SANA GÖRE
+• Üst üste dizme, kule yapma ve blok dengeleme oyunları
+• Fizik bulmacaları ve nesne düşürme oyunları
+• Tek dokunuşla oynanan zamanlama oyunları ve çevrimdışı mini oyunlar
+• Japon tarzı, rahatlatıcı oyunlar
+• Mochi, Japon tatlıları ve mevsim gelenekleri
+• Arkadaşlarla ve aileyle sırayla oynanan basit oyunlar
+
+■ SONUCUNU PAYLAŞ
+Düzgünlük puanını ya da en görkemli yıkılışını arkadaşlarına gönder. Bakalım en düzgün kuleyi kim kuracak?
+
+■ 20 DİL SEÇENEĞİ
+Başlık ekranından istediğin zaman 20 dil arasında geçiş yapabilirsin.
+
+Ne kadar yükseğe, ne kadar düzgün dizebilirsin? Sallanışı izle ve bırak!
