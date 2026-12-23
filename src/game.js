@@ -1,7 +1,7 @@
 (function () {
   const M = window.Matter, { LANGS, RTL, detect } = window.I18N, K = window.Kagami, Sound = window.Sound, Ads = window.Ads;
   const { STAGES, createWorld, mochiHeight, blossoms } = K;
-  const URL_ = 'https://techgymjp.github.io/kagamimochi/';
+  const URL_ = 'https://techgym.jp/column/claude-code-game-kagamimochi/';
   const $ = id => document.getElementById(id);
   const body = document.body, cv = $('view'), c = cv.getContext('2d', { alpha: false });
   const hasMouse = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && matchMedia('(hover:hover) and (pointer:fine)').matches;
