@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.kagamimochi",
+  "appName": "鏡餅タワー",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2a1a10"
+  }
+}

@@ -5,8 +5,7 @@ const M = require('../vendor/matter.min.js');
 const { STAGES, createWorld } = require('../src/world.js');
 
 // aim(i): i 段目を、直下の段の中心からどれだけずらして落とすか
-function play(stage, aim) {
-  const g = createWorld(M, stage);
+function play(stage, aim, g = createWorld(M, stage)) {
   for (let t = 0; t < 30000 && g.state !== 'clear' && g.state !== 'fail'; t++) {
     if (g.state === 'aim') {
       const n = g.pieces.length;
@@ -50,5 +49,18 @@ test('崩壊すると台の上には何も残らない', () => {
     assert.equal(g.state, 'fail');
     for (let t = 0; t < 180; t++) g.step();
     assert.ok(g.pieces.every(({ body: { position: b } }) => b.y > 20 || Math.abs(b.x) > 100), JSON.stringify(g.pieces.map(p => p.body.position)));
+  }
+});
+test('崩壊しても最後の 1 つをやり直せば完成できる', () => {
+  for (const stage of [1, 9]) {
+    const last = STAGES[stage].mochi.length;
+    const g = play(stage, n => (n === last ? 75 : 0));
+    assert.equal(g.state, 'fail');
+    for (let t = 0; t < 150; t++) g.step();
+    assert.equal(g.undo(), true);
+    assert.equal(g.pieces.length, last);
+    assert.equal(g.undo(), false);
+    play(stage, () => 0, g);
+    assert.equal(g.state, 'clear');
   }
 });

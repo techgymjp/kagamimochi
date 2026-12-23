@@ -63,8 +63,25 @@
       g.state = 'aim';
     }
 
+    // 落とす直前の配置。崩壊したとき undo() でここへ戻す
+    let before = null;
+    function undo() {
+      if (g.state !== 'fail' || !before) return false;
+      M.Composite.remove(engine.world, g.pieces.pop().body);
+      g.pieces.forEach((p, i) => {
+        const b = p.body, s = before[i];
+        b.friction = 0.9; b.frictionStatic = 3;
+        M.Body.setPosition(b, { x: s.x, y: s.y }); M.Body.setAngle(b, s.a);
+        M.Body.setVelocity(b, { x: 0, y: 0 }); M.Body.setAngularVelocity(b, 0);
+      });
+      before = null; g.holdLeft = HOLD; g.events.length = 0;
+      hang();
+      return true;
+    }
+
     function drop() {
       if (g.state !== 'aim') return false;
+      before = g.pieces.map(({ body: b }) => ({ x: b.position.x, y: b.position.y, a: b.angle }));
       const { kind, w, h, x, y } = g.held;
       const shape = kind === 'mochi' ? mochiShape(w, h) : daidaiShape(DAIDAI);
       const body = M.Bodies.fromVertices(x, y, [shape], {
@@ -160,7 +177,7 @@
     }
 
     hang();
-    return Object.assign(g, { step, drop, top, neatness, queue });
+    return Object.assign(g, { step, drop, undo, top, neatness, queue });
   }
 
   const blossoms = neat => neat >= 88 ? 3 : neat >= 70 ? 2 : 1;

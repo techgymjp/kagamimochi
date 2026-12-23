@@ -1,10 +1,13 @@
 (function () {
-  const M = window.Matter, { LANGS, RTL, detect } = window.I18N, K = window.Kagami, Sound = window.Sound;
+  const M = window.Matter, { LANGS, RTL, detect } = window.I18N, K = window.Kagami, Sound = window.Sound, Ads = window.Ads;
   const { STAGES, createWorld, mochiHeight, blossoms } = K;
   const URL_ = 'https://techgymjp.github.io/kagamimochi/';
   const $ = id => document.getElementById(id);
   const body = document.body, cv = $('view'), c = cv.getContext('2d', { alpha: false });
-  const hasMouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const hasMouse = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const plugin = n => (native && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null);
+  const MAX_REDO = 5, OFFER_MS = 7000;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------- 保存 ----------
@@ -29,6 +32,7 @@
     document.title = t('title');
     document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
     document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
+    $('privacy').href = lang === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
     $('how-drop').textContent = t(hasMouse ? 'click' : 'tap');
   }
   $('lang').innerHTML = Object.keys(LANGS).map(k => `<option value="${k}">${LANGS[k].name}</option>`).join('');
@@ -37,14 +41,16 @@
   applyLang();
 
   // ---------- 画面 ----------
-  let screen = 'loading', g = null, stage = 0, result = null, resultAt = 0;
+  let screen = 'loading', g = null, stage = 0, result = null, resultAt = 0, redos = 0;
+  const PLAYING = ['game', 'pause', 'offer', 'result'];   // 盤面を残しておく画面
   // sy: 台の上面の画面 y / s: 拡大率
-  const cam = { s: 1, sy: 0, ready: false };
+  const cam = { s: 1, sy: 0, cx: 0, ready: false };
   let W = 0, H = 0, dpr = 1, maxDpr = hasMouse ? 2 : 1.5, dirty = true;
 
   function show(name) {
     screen = name; body.dataset.screen = name; dirty = true;
-    if (name !== 'game' && name !== 'result') { g = null; cam.ready = false; }
+    if (!PLAYING.includes(name)) { g = null; cam.ready = false; }
+    Ads.setBanner(['title', 'how', 'select', 'pause', 'result'].includes(name));
     wake();
   }
   function resize() {
@@ -100,17 +106,20 @@
     c.restore();
   }
 
-  function target() {
-    if (screen === 'game' && !(g && g.state === 'clear')) {
+  const wideShort = matchMedia('(max-height:500px) and (orientation:landscape)');   // CSS と同じ条件
+  function target() { return { cx: W / 2, ...frameFor() }; }
+  function frameFor() {
+    if (['game', 'pause'].includes(screen) && !(g && g.state === 'clear')) {
       const s = Math.min(W / 360, H / 620, 1.6);
       const y = g ? Math.min(g.top(), 0) - 165 : -165;
       return { s, sy: g && g.state === 'fail' ? H * .72 : Math.max(H * .78, H * .27 - y * s) };
     }
-    if (screen === 'result') {
-      const sheet = document.querySelector('.sheet').offsetHeight;
+    if (screen === 'result' || screen === 'offer') {
+      const side = wideShort.matches;   // 背の低い横画面では、パネルを右、塔を左に置く
+      const sheet = side ? 0 : $(screen).querySelector('.sheet').offsetHeight;
       const top = result.ok ? -g.top() + 40 : 130, room = H - sheet;
-      const s = clamp((room - 24) / (top + 88), Math.max(W / 2400, .3), Math.min(W / (result.ok ? 300 : 440), 1.6));
-      return { s, sy: room - 86 * s };
+      const s = clamp((room - 24) / (top + 88), Math.max(W / 2400, .3), Math.min((side ? W / 2 : W) / (result.ok ? 300 : 440), 1.6));
+      return { s, cx: side ? W / 4 : W / 2, sy: room - 86 * s };
     }
     const s = Math.max(Math.min(W / 270, H * .36 / 170), W / 2400);
     return { s, sy: H * .66 };
@@ -120,10 +129,10 @@
   title.push({ kind: 'daidai', w: 50, h: 46.5 });
 
   function draw() {
-    const { s, sy } = cam, k = s * dpr;
-    c.setTransform(k, 0, 0, k, W / 2 * dpr, sy * dpr);
+    const { s, sy, cx } = cam, k = s * dpr;
+    c.setTransform(k, 0, 0, k, cx * dpr, sy * dpr);
     // 背景は見えている範囲だけを切り出す
-    const x0 = clamp(-W / 2 / s, -1200, 1200), x1 = -x0, y0 = clamp(-sy / s, -980, 420), y1 = clamp((H - sy) / s, -980, 420);
+    const x0 = clamp(-cx / s, -1200, 1200), x1 = clamp((W - cx) / s, -1200, 1200), y0 = clamp(-sy / s, -980, 420), y1 = clamp((H - sy) / s, -980, 420);
     if (W / s > 2400 || (H - sy) / s > 420 || sy / s > 980) { c.fillStyle = '#4a3420'; c.fillRect(-W / s, -sy / s, W * 2 / s, H / s); }
     const u = img.bg.width / 2400;
     c.drawImage(img.bg, (x0 + 1200) * u, (y0 + 980) * u, (x1 - x0) * u, (y1 - y0) * u, x0, y0, x1 - x0, y1 - y0);
@@ -178,7 +187,7 @@
         frames = slow = 0;
       }
     }
-    if (g) {
+    if (g && screen !== 'pause') {
       acc = Math.min(acc + dt, 67);
       while (acc >= 16.6) {
         acc -= 16.667; g.step();
@@ -186,28 +195,30 @@
         g.events.splice(0).forEach(onEvent);
       }
     }
-    if (resultAt && now >= resultAt) { resultAt = 0; openResult(); }
+    if (resultAt && now >= resultAt) { resultAt = 0; if (!result.ok && canRedo()) openOffer(); else openResult(); }
     const to = target(), e = cam.ready ? 1 - Math.pow(.92, dt / 16.7) : 1;
-    cam.s += (to.s - cam.s) * e; cam.sy += (to.sy - cam.sy) * e; cam.ready = true;
+    cam.s += (to.s - cam.s) * e; cam.sy += (to.sy - cam.sy) * e; cam.cx += (to.cx - cam.cx) * e; cam.ready = true;
     draw(); dirty = false;
     // 動くものがない画面ではループを止めて電池を節約する
-    const still = !g || (screen === 'result' && now > idleAt);
+    const still = !g || screen === 'pause' || (screen === 'result' && now > idleAt);
     if (!still || dirty) wake();
   }
   let idleAt = 0;
 
   function start(n) {
     stage = clamp(n, 0, STAGES.length - 1);
-    show('game'); g = createWorld(M, stage); resultAt = 0; result = null; acc = 0;
-    $('stage-name').textContent = t('stage', { n: stage + 1 });
+    show('game'); g = createWorld(M, stage); resultAt = 0; result = null; acc = 0; redos = 0;
+    $('stage-name').textContent = stageName(stage);
     $('hint').textContent = stage === 0 ? t(hasMouse ? 'click' : 'tap') : '';
     $('praise').className = '';
     queue();
   }
+  const stageName = i => `${t('stage', { n: i + 1 })}　${LANGS[lang].names[i]}`;
   function queue() {
-    $('queue').innerHTML = g.queue.slice(g.pieces.length).map(p => p.kind === 'daidai'
+    const rest = g.queue.slice(g.pieces.length), k = Math.min(.2, (Math.min(W, 420) - 220) / rest.reduce((a, p) => a + p.w + 12, 0));   // 多いときは縮めて 1 列に収める
+    $('queue').innerHTML = rest.map(p => p.kind === 'daidai'
       ? '<img src="img/daidai.webp" width="22" height="22" alt="">'
-      : `<img src="img/mochi${nearest(p.w)}.webp" width="${Math.round(p.w * .2)}" height="${Math.round(p.h * .27)}" alt="">`).join('');
+      : `<img src="img/mochi${nearest(p.w)}.webp" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k * 1.35)}" alt="">`).join('');
   }
   function drop() {
     if (!g || screen !== 'game') return;
@@ -221,11 +232,13 @@
       if (word) {
         Sound.play('note' + Math.min(e.index, 10), word === 'perfect' ? 1 : .55);
         const el = $('praise'); el.textContent = t(word); el.className = ''; void el.offsetWidth; el.className = 'pop';
+        // 次のお餅（塔の 165 上）と塔の間に出す
+        const to = target(); el.style.top = to.sy + (g.top() - 72) * to.s + 'px';
       }
       if (navigator.vibrate) navigator.vibrate(12);
     } else if (e.type === 'fail') {
       Sound.play('fail'); if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
-      result = { ok: false }; resultAt = performance.now() + 1500;
+      result = { ok: false }; resultAt = performance.now() + 2200;
     } else if (e.type === 'clear') {
       Sound.play('clear');
       result = { ok: true, neat: e.neat };
@@ -233,11 +246,41 @@
       resultAt = performance.now() + 700;
     }
   }
+  // ---------- 広告を見て最後の 1 つをやり直す（アプリだけ） ----------
+  let offerTimer = 0;
+  const canRedo = () => redos < MAX_REDO && Ads.rewardReady;
+  function openOffer() {
+    show('offer');
+    $('o-time').getAnimations().forEach(a => a.cancel());
+    $('o-time').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: OFFER_MS, fill: 'forwards' });
+    offerTimer = setTimeout(openResult, OFFER_MS);
+  }
+  async function redo() {
+    if (screen !== 'offer' || busy) return;
+    clearTimeout(offerTimer); busy = true;
+    const got = await Ads.showRewarded();
+    busy = false;
+    if (got !== 'rewarded' || !g.undo()) return openResult();
+    redos++; result = null; show('game'); queue();
+  }
+  function skipRedo() { if (screen === 'offer' && !busy) { clearTimeout(offerTimer); openResult(); } }
+
+  // 全画面広告をはさんでから次へ進む（Web 版ではそのまま進む）
+  let busy = false;
+  async function viaAd(next) {
+    if (busy) return;
+    busy = true;
+    try { await Ads.showInterstitial(); } finally { busy = false; }
+    next();
+  }
+  function pause() { if (screen === 'game' && g && g.state !== 'fail' && g.state !== 'clear') show('pause'); }
+
   function openResult() {
     const ok = result.ok, lastStage = stage === STAGES.length - 1;
-    document.querySelector('.sheet').classList.toggle('failed', !ok);
+    $('result').querySelector('.sheet').classList.toggle('failed', !ok);
     $('r-title').textContent = t(ok ? (lastStage ? 'all' : 'clear') : 'fail');
     if (ok) { $('r-flowers').innerHTML = flowers(blossoms(result.neat)); $('r-neat').textContent = result.neat + '%'; }
+    $('r-redo').textContent = redos ? t('redone', { r: redos }) : '';
     $('r-main').textContent = t(!ok ? 'retry' : lastStage ? 'select' : 'next');
     $('r-stages').hidden = ok && lastStage;
     idleAt = performance.now() + 2500;
@@ -246,14 +289,18 @@
   function openSelect() {
     const n = unlocked();
     $('stages').innerHTML = STAGES.map((_, i) =>
-      `<button data-n="${i}" class="${i === n ? 'now' : ''}" aria-label="${t('stage', { n: i + 1 })}" ${i > n ? 'disabled' : ''}>${i + 1}${flowers(best[i] ? blossoms(best[i]) : 0)}</button>`).join('');
+      `<button data-n="${i}" class="${i === n ? 'now' : ''}" aria-label="${stageName(i)}" ${i > n ? 'disabled' : ''}>${i + 1}${flowers(best[i] ? blossoms(best[i]) : 0)}</button>`).join('');
     show('select');
   }
 
   let toastTimer;
   function toast(s) { const e = $('toast'); e.textContent = s; e.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { e.className = ''; }, 1800); }
   async function share() {
-    const text = `${t(result.ok ? 'shareClear' : 'shareFail', { n: stage + 1, p: result.neat })}\n${t('title')}`;
+    const text = `${t(result.ok ? 'shareClear' : 'shareFail', { n: stage + 1, p: result.neat })}${redos ? ` (${t('redone', { r: redos })})` : ''}\n${t('title')}`;
+    if (plugin('Share')) {
+      try { await plugin('Share').share({ text, url: URL_ }); } catch (e) { /* 閉じただけ */ }
+      return;
+    }
     if (navigator.share) {
       try { await navigator.share({ text, url: URL_ }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
@@ -268,11 +315,13 @@
 
   // ---------- 操作 ----------
   const on = (id, f) => { $(id).onclick = () => { Sound.play('tap'); f(); }; };
-  on('play', openSelect); on('how-open', () => show('how')); on('quit', openSelect);
-  on('share', share); on('r-again', () => start(stage)); on('r-stages', openSelect);
-  on('r-main', () => { if (!result.ok) start(stage); else if (stage === STAGES.length - 1) openSelect(); else start(stage + 1); });
-  document.querySelectorAll('.home').forEach(b => { b.onclick = () => { Sound.play('tap'); show('title'); }; });
-  $('stages').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { Sound.play('tap'); start(+b.dataset.n); } };
+  on('play', openSelect); on('how-open', () => show('how')); on('pause-open', pause);
+  on('p-resume', () => viaAd(() => show('game'))); on('p-stages', () => viaAd(openSelect));
+  on('o-redo', redo); on('o-skip', skipRedo);
+  on('share', share); on('r-again', () => viaAd(() => start(stage))); on('r-stages', () => viaAd(openSelect));
+  on('r-main', () => { const next = result.ok ? stage + 1 : stage; viaAd(() => (next < STAGES.length ? start(next) : openSelect())); });
+  document.querySelectorAll('.home').forEach(b => { b.onclick = () => { Sound.play('tap'); if (screen === 'how') viaAd(() => show('title')); else show('title'); }; });
+  $('stages').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { Sound.play('tap'); viaAd(() => start(+b.dataset.n)); } };
   const setMute = m => { Sound.muted = m; body.classList.toggle('muted', m); $('mute').setAttribute('aria-pressed', String(m)); };
   $('mute').onclick = () => { setMute(!Sound.muted); store.set('mute', Sound.muted); Sound.play('tap'); };
   setMute(store.get('mute', false) === true);
@@ -281,13 +330,29 @@
   addEventListener('pointerdown', e => { if (e.button === 0 && e.isPrimary && !e.target.closest('button,select')) drop(); });
   addEventListener('keydown', e => {
     if (screen !== 'game' || e.repeat) return;
-    if (e.code === 'Escape') return openSelect();
+    if (e.code === 'Escape') return pause();
     if ((e.code === 'Space' || e.code === 'Enter') && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); drop(); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.sleep(); else { Sound.unlock(); last = 0; wake(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Sound.sleep(); } else { Sound.unlock(); last = 0; wake(); } });
   document.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('resize', resize);
   resize();
   load().catch(() => { $('loading').innerHTML = '<button onclick="location.reload()">↻</button>'; });
-  window.__kagami = { get world() { return g; } };
+  if (native) {
+    body.classList.add('app');
+    $('version').textContent = window.APP_VERSION;
+    Ads.initDone.then(() => { $('adset').hidden = !Ads.privacyOptionsRequired; });
+    $('adset').onclick = () => Ads.showPrivacyOptions();
+    // 戻るボタン：プレイ中はポーズ、途中の画面では 1 つ戻り、タイトルと結果画面では終了
+    plugin('App').addListener('backButton', () => {
+      if (busy) return;
+      if (screen === 'game') pause();
+      else if (screen === 'pause') $('p-resume').click();
+      else if (screen === 'offer') skipRedo();
+      else if (screen === 'how') viaAd(() => show('title'));
+      else if (screen === 'select') show('title');
+      else plugin('App').exitApp();
+    });
+  }
+  window.__kagami = { get world() { return g; } }; // @web-only（動作確認・撮影用。アプリには入れない）
 })();

@@ -2,7 +2,7 @@
 (function () {
   const RATE = 32000;
   const BGM_VOL = 0.4;
-  let ctx = null, muted = false, bgm = null;
+  let ctx = null, held = false, muted = false, bgm = null;
   const bufs = {};
 
   const make = (sec, fn) => {
@@ -68,7 +68,8 @@
       } catch (e) { /* BGM なしで続ける */ }
     },
     get bgmReady() { return !!bgm; },
-    unlock() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); },
+    hold(on) { held = on; if (on) this.sleep(); else this.unlock(); },
+    unlock() { if (!held && !document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); },
     sleep() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); },
     play(name, vol = 1) {
       if (muted || !ctx || !bufs[name] || ctx.state !== 'running') return;

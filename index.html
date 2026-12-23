@@ -40,6 +40,7 @@
       <li><span class="pic"><img src="img/daidai.webp" alt="" width="58"></span><p data-t="h4"></p></li>
     </ol>
     <button class="main home" data-t="back"></button>
+    <p id="app-info"><a id="privacy" target="_blank" rel="noopener" data-t="privacy"></a><button id="adset" data-t="adset" hidden></button><span id="version"></span></p>
     <small lang="ja" dir="ltr">BGM: 宮城道雄「春の海」 / <a href="https://classical-sound.seesaa.net/" target="_blank" rel="noopener">CMSL クラシック名曲サウンドライブラリー</a> (<a href="https://creativecommons.org/licenses/by/2.1/jp/" target="_blank" rel="noopener">CC BY 2.1 JP</a>, edited)</small>
   </div>
 </section>
@@ -54,19 +55,36 @@
 
 <section id="game" class="screen">
   <header>
-    <button id="quit" class="icon" data-a="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <b id="stage-name"></b>
+    <button id="pause-open" class="icon" data-a="pause"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    <div class="hud"><b id="stage-name"></b><div id="queue" aria-hidden="true"></div></div>
     <button id="mute" class="icon" data-a="sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
   </header>
-  <div id="queue" aria-hidden="true"></div>
   <p id="praise" aria-live="polite"></p>
   <p id="hint"></p>
+</section>
+
+<section id="pause" class="screen">
+  <div class="card">
+    <h2 data-t="pause"></h2>
+    <button id="p-resume" class="main" data-t="resume"></button>
+    <button id="p-stages" data-t="select"></button>
+  </div>
+</section>
+
+<section id="offer" class="screen">
+  <div class="sheet">
+    <h2 data-t="fail"></h2>
+    <button id="o-redo" class="main" data-t="redo"></button>
+    <div class="timer"><i id="o-time"></i></div>
+    <div class="links"><button id="o-skip" data-t="giveup"></button></div>
+  </div>
 </section>
 
 <section id="result" class="screen">
   <div class="sheet">
     <h2 id="r-title"></h2>
     <div id="r-score"><span id="r-flowers"></span><span><span data-t="neat"></span> <b id="r-neat"></b></span></div>
+    <p id="r-redo"></p>
     <div class="actions">
       <button id="r-main" class="main"></button>
       <button id="share" data-t="share"></button>
@@ -80,6 +98,9 @@
 <script src="src/i18n.js"></script>
 <script src="src/world.js"></script>
 <script src="src/sound.js"></script>
+<script src="src/ads-config.js"></script>
+<script src="src/build-info.js"></script>
+<script src="src/ads.js"></script>
 <script src="src/game.js"></script>
 </body>
 </html>
