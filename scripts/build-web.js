@@ -29,6 +29,7 @@ if (app) {
     fs.writeFileSync(f, kept.join('\n'));
   };
   strip('src/game.js', '@web-only');   // 撮影・テスト用の window.__kagami
+  strip('index.html', 'id="store"');  // アプリの中では自分のストアページへ誘導しない
   strip('index.html', 'property="og:'); // リンク共有用の情報はアプリでは使わない
   fs.rmSync(path.join(out, 'img', 'ogp.jpg'));
 }
