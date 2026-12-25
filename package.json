@@ -1,6 +1,6 @@
 {
   "name": "kagamimochi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "鏡餅タワー お餅を積む物理パズル（Web / Android）",
   "scripts": {
