@@ -1,7 +1,7 @@
 (function () {
   const M = window.Matter, { LANGS, RTL, detect } = window.I18N, K = window.Kagami, Sound = window.Sound, Ads = window.Ads;
   const { STAGES, createWorld, mochiHeight, blossoms } = K;
-  const URL_ = 'https://techgym.jp/column/claude-code-game-kagamimochi/';
+  const URL_ = 'https://techgymjp.github.io/kagamimochi/';
   const $ = id => document.getElementById(id);
   const body = document.body, cv = $('view'), c = cv.getContext('2d', { alpha: false });
   const hasMouse = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -296,7 +296,7 @@
   let toastTimer;
   function toast(s) { const e = $('toast'); e.textContent = s; e.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { e.className = ''; }, 1800); }
   async function share() {
-    const text = `${t(result.ok ? 'shareClear' : 'shareFail', { n: stage + 1, p: result.neat })}${redos ? ` (${t('redone', { r: redos })})` : ''}\n${t('title')}`;
+    const text = `${t(result.ok ? 'shareClear' : 'shareFail', { n: stage + 1, p: result.neat })}${redos ? ` (${t('redone', { r: redos })})` : ''}\n${t('title')} #techgym`;
     if (plugin('Share')) {
       try { await plugin('Share').share({ text, url: URL_ }); } catch (e) { /* 閉じただけ */ }
       return;
